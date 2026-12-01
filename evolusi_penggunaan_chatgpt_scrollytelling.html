@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evolusi Penggunaan ChatGPT (2022–2025) — Interactive Data Scrollytelling</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            tealPrimary: '#0F766E',
+            tealSoft: '#CCFBF1',
+            amberAccent: '#D97706',
+            slateNeutral: '#94A3B8',
+            navyDeep: '#0F172A',
+            slateMuted: '#475569',
+            borderLight: '#E2E8F0',
+            surfaceOff: '#F8FAFC',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #0F172A;
+      background-color: #FFFFFF;
+      overflow-x: hidden;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Editorial Grid Texture for Hero */
+    .editorial-grid {
+      background-image: linear-gradient(to right, rgba(226, 232, 240, 0.45) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(226, 232, 240, 0.45) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* Presenter Mode Scaling for Classroom Projector */
+    body.presenter-mode {
+      font-size: 112%;
+    }
+
+    body.presenter-mode .story-text {
+      font-size: 1.15rem;
+      line-height: 1.75;
+    }
+
+    body.presenter-mode .kpi-num {
+      font-size: 2.75rem;
+    }
+
+    /* Scrollytelling Step Card Active State */
+    .story-step {
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      border-left: 4px solid #E2E8F0;
+      opacity: 0.65;
+    }
+
+    .story-step.active {
+      opacity: 1;
+      border-left: 4px solid #0F766E;
+      background-color: #FFFFFF;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -2px rgba(15, 23, 42, 0.03);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #F8FAFC;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* Heatmap Cell Interaction */
+    .hm-cell {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      cursor: pointer;
+    }
+
+    .hm-cell:hover,
+    .hm-cell.selected {
+      transform: scale(1.04);
+      box-shadow: 0 0 0 2px #0F172A;
+      z-index: 10;
+      position: relative;
+    }
+  </style>
+</head>
+
+<body class="antialiased selection:bg-tealSoft selection:text-tealPrimary">
+
+  <!-- TOP STICKY PROGRESS BAR -->
+  <div class="fixed top-0 left-0 right-0 h-1.5 bg-slate-100 z-50">
+    <div id="scrollProgress"
+      class="h-full bg-gradient-to-r from-tealPrimary via-teal-500 to-amberAccent transition-all duration-100"
+      style="width: 0%;"></div>
+  </div>
+
+  <!-- FLOATING EDITORIAL NAVIGATION & PRESENTER TOGGLE -->
+  <header class="sticky top-1.5 z-40 px-4 sm:px-6 pt-2">
+    <nav
+      class="max-w-7xl mx-auto bg-white/95 backdrop-blur-md border border-borderLight rounded-2xl shadow-sm px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Project Tag -->
+      <a href="#sec-hook" class="flex items-center gap-2.5 group">
+        <span
+          class="w-8 h-8 rounded-lg bg-navyDeep flex items-center justify-center overflow-hidden group-hover:bg-tealPrimary transition-colors">
+          <img src="ChatGPT-Logo.png" alt="ChatGPT Logo"
+            class="w-full h-full object-contain scale-125 brightness-0 invert" />
+        </span>
+        <div class="hidden sm:block">
+          <p class="text-xs font-bold tracking-wider uppercase text-tealPrimary leading-none">Data Journalism</p>
+          <p class="text-xs text-slateMuted font-medium mt-0.5">ChatGPT 2022–2025</p>
+        </div>
+      </a>
+
+      <!-- Chapter Navigation Pills -->
+      <div class="flex items-center gap-1 overflow-x-auto py-1 max-w-full no-scrollbar" id="chapterNav">
+        <a href="#sec-hook" data-target="sec-hook"
+          class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-navyDeep text-white transition-all">00
+          Hook</a>
+        <a href="#sec-role1" data-target="sec-role1"
+          class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap text-slateMuted hover:bg-surfaceOff transition-all">01
+          Tren Makro</a>
+        <a href="#sec-role3" data-target="sec-role3"
+          class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap text-slateMuted hover:bg-surfaceOff transition-all">02
+          Evolusi Model</a>
+        <a href="#sec-role2" data-target="sec-role2"
+          class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap text-slateMuted hover:bg-surfaceOff transition-all">03
+          Kedalaman Interaksi</a>
+        <a href="#sec-role4" data-target="sec-role4"
+          class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap text-slateMuted hover:bg-surfaceOff transition-all">04
+          Segmentasi</a>
+        <a href="#sec-rec" data-target="sec-rec"
+          class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap text-slateMuted hover:bg-surfaceOff transition-all">05
+          Rekomendasi</a>
+      </div>
+
+      <!-- Presenter View Toggle -->
+      <div class="flex items-center gap-2">
+        <button id="presenterToggle" onclick="togglePresenterMode()"
+          class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-borderLight bg-surfaceOff hover:bg-tealSoft/50 hover:border-tealPrimary text-xs font-bold text-navyDeep transition-all"
+          title="Perbesar teks & aktifkan layar penuh untuk proyektor kelas">
+          <i class="fa-solid fa-display text-tealPrimary"></i>
+          <span id="presenterLabel">Mode Presentasi</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 0: HERO & AUDIENCE ICEBREAKER HOOK                            -->
+  <!-- ===================================================================== -->
+  <section id="sec-hook" class="relative pt-12 pb-20 px-4 sm:px-8 border-b border-borderLight editorial-grid">
+    <div class="max-w-6xl mx-auto">
+      <!-- Metadata Badge -->
+      <div
+        class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-surfaceOff border border-borderLight mb-6">
+        <span class="w-2 h-2 rounded-full bg-tealPrimary animate-pulse"></span>
+        <span class="font-mono-num text-xs font-semibold text-slateMuted">Epoch AI / YouGov Panel • Des 2022 – Des 2025
+          • 37 Bulan Observasi • n = 5.000 Panelis</span>
+      </div>
+
+      <!-- Main Headline -->
+      <h1
+        class="text-3xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight text-navyDeep leading-[1.12] max-w-4xl">
+        Evolusi Penggunaan ChatGPT <span class="text-tealPrimary">(2022–2025)</span>: Dari Adopsi Massal hingga
+        Pergeseran Model dan Segmentasi Pengguna
+      </h1>
+
+      <p class="story-text mt-6 text-lg sm:text-xl text-slateMuted max-w-3xl leading-relaxed">
+        Sebuah investigasi visual longitudinal selama tiga tahun penuh terhadap <strong
+          class="text-navyDeep font-semibold">4.329 baris observasi</strong> perilaku pengguna—membedah bagaimana
+        kecerdasan buatan bertransformasi dari fenomena rasa penasaran menjadi utilitas kerja harian.
+      </p>
+
+      <!-- Team Role Attribution Cards -->
+      <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <a href="#sec-role1"
+          class="group bg-white border border-borderLight rounded-2xl p-4 hover:border-tealPrimary transition-all shadow-xs">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono-num text-xs font-bold px-2.5 py-0.5 rounded-md bg-tealSoft text-tealPrimary">ROLE
+              1</span>
+            <i class="fa-solid fa-arrow-down-right text-xs text-slateNeutral group-hover:text-tealPrimary"></i>
+          </div>
+          <p class="font-bold text-navyDeep text-sm">Teo</p>
+          <p class="text-xs text-slateMuted mt-1">Tren Makro &amp; Kebiasaan Hari Aktif</p>
+        </a>
+
+        <a href="#sec-role3"
+          class="group bg-white border border-borderLight rounded-2xl p-4 hover:border-amberAccent transition-all shadow-xs">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono-num text-xs font-bold px-2.5 py-0.5 rounded-md bg-amber-100 text-amberAccent">ROLE
+              3</span>
+            <i class="fa-solid fa-arrow-down-right text-xs text-slateNeutral group-hover:text-amberAccent"></i>
+          </div>
+          <p class="font-bold text-navyDeep text-sm">Diva </p>
+          <p class="text-xs text-slateMuted mt-1">Evolusi Generasi Model &amp; Fitur Lanjutan</p>
+        </a>
+
+        <a href="#sec-role2"
+          class="group bg-white border border-borderLight rounded-2xl p-4 hover:border-tealPrimary transition-all shadow-xs">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono-num text-xs font-bold px-2.5 py-0.5 rounded-md bg-tealSoft text-tealPrimary">ROLE
+              2</span>
+            <i class="fa-solid fa-arrow-down-right text-xs text-slateNeutral group-hover:text-tealPrimary"></i>
+          </div>
+          <p class="font-bold text-navyDeep text-sm">Faza</p>
+          <p class="text-xs text-slateMuted mt-1">Kedalaman Interaksi &amp; Korelasi Metrik</p>
+        </a>
+
+        <a href="#sec-role4"
+          class="group bg-white border border-borderLight rounded-2xl p-4 hover:border-navyDeep transition-all shadow-xs">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono-num text-xs font-bold px-2.5 py-0.5 rounded-md bg-slate-200 text-navyDeep">ROLE
+              4</span>
+            <i class="fa-solid fa-arrow-down-right text-xs text-slateNeutral group-hover:text-navyDeep"></i>
+          </div>
+          <p class="font-bold text-navyDeep text-sm">Abda</p>
+          <p class="text-xs text-slateMuted mt-1">Segmentasi Demografi &amp; Paket Langganan</p>
+        </a>
+      </div>
+
+      <!-- INTERACTIVE AUDIENCE ICEBREAKER QUIZ CARD -->
+      <div
+        class="mt-12 bg-navyDeep text-white rounded-3xl p-6 sm:p-10 shadow-xl border border-slate-800 relative overflow-hidden">
+        <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-tealPrimary/20 blur-3xl pointer-events-none">
+        </div>
+        <div class="relative z-10 max-w-4xl">
+          <div
+            class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amberAccent/20 border border-amberAccent/40 text-amberAccent text-xs font-mono-num font-bold mb-4">
+            <i class="fa-solid fa-bolt"></i> ICEBREAKER INTERAKTIF • TEBAK ANGKA SEBELUM DIBUKA
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold leading-snug">
+            “Pada tahun 2025, berapa persen rata-rata interaksi bulanan ChatGPT yang menggunakan <span
+              class="text-amberAccent underline decoration-amberAccent/50 underline-offset-4">fitur tambahan
+              (Tools)</span>—seperti Web Search, Image Gen, Canvas, File Search, atau Memory—di luar chat teks biasa?”
+          </h2>
+          <p class="text-sm text-slate-300 mt-2">
+            Pilih tebakan Anda terlebih dahulu sebelum melihat fakta empiris dari panel YouGov:
+          </p>
+
+          <!-- Guess Buttons -->
+          <div id="quizButtons" class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <button onclick="revealQuiz('45%')"
+              class="quiz-btn py-4 px-6 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-left transition-all flex items-center justify-between group">
+              <div>
+                <span class="font-mono-num text-2xl font-bold text-white group-hover:text-amberAccent">45,0%</span>
+                <p class="text-xs text-slate-400 mt-0.5">Hampir separuh interaksi</p>
+              </div>
+              <i class="fa-solid fa-chevron-right text-slate-500 group-hover:translate-x-1 transition-transform"></i>
+            </button>
+
+            <button onclick="revealQuiz('28%')"
+              class="quiz-btn py-4 px-6 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-left transition-all flex items-center justify-between group">
+              <div>
+                <span class="font-mono-num text-2xl font-bold text-white group-hover:text-amberAccent">28,0%</span>
+                <p class="text-xs text-slate-400 mt-0.5">Sekitar seperempat interaksi</p>
+              </div>
+              <i class="fa-solid fa-chevron-right text-slate-500 group-hover:translate-x-1 transition-transform"></i>
+            </button>
+
+            <button onclick="revealQuiz('13.7%')"
+              class="quiz-btn py-4 px-6 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-left transition-all flex items-center justify-between group">
+              <div>
+                <span class="font-mono-num text-2xl font-bold text-white group-hover:text-teal-300">13,7%</span>
+                <p class="text-xs text-slate-400 mt-0.5">Sebagian kecil dari total chat</p>
+              </div>
+              <i class="fa-solid fa-chevron-right text-slate-500 group-hover:translate-x-1 transition-transform"></i>
+            </button>
+          </div>
+
+          <!-- Hidden Reveal Box -->
+          <div id="quizReveal" class="hidden mt-6 p-6 rounded-2xl bg-slate-900/95 border border-tealPrimary/60">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div>
+                <p id="quizFeedbackBadge"
+                  class="font-mono-num text-xs font-bold uppercase tracking-wider text-teal-300 mb-1"></p>
+                <h3 class="text-xl sm:text-2xl font-extrabold text-white">
+                  Faktanya: <span class="font-mono-num text-amberAccent">86,28%</span> masih “No Tools”, hanya <span
+                    class="font-mono-num text-teal-300">13,72%</span> memakai Tools!
+                </h3>
+                <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+                  Meskipun ekosistem ChatGPT telah berkembang pesat dengan Web Search, Image Generation, hingga Canvas,
+                  mayoritas besar interaksi harian di tahun 2025 tetap berupa percakapan teks murni. Ini adalah peluang
+                  produk terbesar yang akan kita bedah dalam laporan ini.
+                </p>
+              </div>
+              <div class="shrink-0 bg-slate-800 p-4 rounded-xl border border-slate-700 text-center min-w-[160px]">
+                <p class="text-xs text-slate-400 uppercase font-semibold">No Tools (2025)</p>
+                <p class="font-mono-num text-3xl font-extrabold text-amberAccent mt-1">86,28%</p>
+                <div class="w-full h-2 bg-slate-700 rounded-full mt-2 overflow-hidden">
+                  <div class="h-full bg-amberAccent" style="width: 86.28%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 1: BAGIAN 1 — TREN MAKRO & KEBIASAAN PENGGUNA (ROLE 1 — TEO)  -->
+  <!-- ===================================================================== -->
+  <section id="sec-role1" class="py-20 px-4 sm:px-8 border-b border-borderLight bg-surfaceOff">
+    <div class="max-w-7xl mx-auto">
+      <!-- Section Header -->
+      <div class="mb-12">
+        <div class="flex flex-wrap items-center gap-3 mb-2">
+          <span class="font-mono-num text-xs font-bold px-3 py-1 rounded-lg bg-tealPrimary text-white">BAGIAN 01 • ROLE
+            1 (TEO)</span>
+          <span class="text-xs font-semibold text-slateMuted uppercase tracking-wider">Adopsi Makro &amp;
+            Stickiness</span>
+        </div>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-navyDeep">
+          Dari Sekadar Coba-Coba Menjadi Kebiasaan Rutin Harian
+        </h2>
+        <p class="story-text text-slateMuted mt-3 max-w-3xl text-base sm:text-lg">
+          Gulir atau klik setiap tahapan narasi di sebelah kiri untuk melihat bagaimana ekspansi pengguna baru
+          beriringan dengan pergeseran frekuensi hari aktif bulanan.
+        </p>
+      </div>
+
+      <!-- Two-Column Scrollytelling Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Left Column: Scrollable Story Cards -->
+        <div class="lg:col-span-5 space-y-6" id="role1Steps">
+          <!-- Step 1 -->
+          <div class="story-step active bg-white p-6 sm:p-7 rounded-2xl border border-borderLight cursor-pointer"
+            data-step="0" onclick="activateRole1Step(0)">
+            <div class="flex items-center justify-between mb-3">
+              <span
+                class="font-mono-num text-xs font-bold text-amberAccent bg-amber-50 px-2.5 py-1 rounded-md border border-amber-200">FASE
+                01 • DES 2022</span>
+              <span class="font-mono-num text-sm font-bold text-navyDeep">1,9% Panelis</span>
+            </div>
+            <h3 class="text-xl font-bold text-navyDeep mb-2">Gelombang Awal &amp; Rasa Penasaran</h3>
+            <p class="story-text text-slateMuted text-sm sm:text-base leading-relaxed">
+              Pada bulan pertama peluncurannya (Desember 2022), hanya <strong class="text-navyDeep">1,9%</strong>
+              panelis yang tercatat pernah mengirimkan prompt pertama. Mayoritas pengguna awal (<strong
+                class="text-amberAccent font-mono-num">59,4%</strong>) hanya membuka ChatGPT <strong>1 hari dalam
+                sebulan</strong> sekadar untuk menguji kemampuan chatbot baru ini.
+            </p>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="story-step bg-white p-6 sm:p-7 rounded-2xl border border-borderLight cursor-pointer" data-step="1"
+            onclick="activateRole1Step(1)">
+            <div class="flex items-center justify-between mb-3">
+              <span
+                class="font-mono-num text-xs font-bold text-tealPrimary bg-tealSoft/60 px-2.5 py-1 rounded-md border border-teal-200">FASE
+                02 • 2023–2024</span>
+              <span class="font-mono-num text-sm font-bold text-navyDeep">Ekspansi Massa</span>
+            </div>
+            <h3 class="text-xl font-bold text-navyDeep mb-2">Konversi Retensi &amp; Pertumbuhan Konsisten</h3>
+            <p class="story-text text-slateMuted text-sm sm:text-base leading-relaxed">
+              Sepanjang 2023 hingga 2024, kurva <em>First prompt recorded</em> menanjak tajam seiring viralnya AI
+              generatif dan rilis aplikasi mobile. Kenaikan ini langsung diikuti oleh <em>Active
+                panelists</em>—menandakan pengguna baru tidak langsung pergi (*churn*), melainkan tetap kembali di
+              bulan-bulan berikutnya.
+            </p>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="story-step bg-white p-6 sm:p-7 rounded-2xl border border-borderLight cursor-pointer" data-step="2"
+            onclick="activateRole1Step(2)">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono-num text-xs font-bold text-white bg-navyDeep px-2.5 py-1 rounded-md">FASE 03 •
+                2025</span>
+              <span class="font-mono-num text-sm font-bold text-tealPrimary">Habit Formation</span>
+            </div>
+            <h3 class="text-xl font-bold text-navyDeep mb-2">Dominasi Pengguna Rutin (6–21+ Hari/Bulan)</h3>
+            <p class="story-text text-slateMuted text-sm sm:text-base leading-relaxed">
+              Memasuki 2025, struktur kebiasaan berubah total. Porsi pengguna <strong>1 hari</strong> menyusut drastis
+              hingga kisaran <strong class="font-mono-num text-navyDeep">~23%</strong>, sementara kelompok frekuensi
+              menengah dan intensif (<strong class="text-tealPrimary">6–10 hari, 11–20 hari, dan 21+ hari</strong>)
+              mengambil alih mayoritas populasi aktif.
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Column: Sticky Interactive Chart Container -->
+        <div
+          class="lg:col-span-7 lg:sticky lg:top-24 bg-white rounded-3xl border border-borderLight p-6 sm:p-8 shadow-sm">
+          <!-- View Switcher Controls -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-borderLight">
+            <div>
+              <h3 id="role1ChartTitle" class="text-lg font-bold text-navyDeep">Penetrasi vs Pengguna Aktif (2022–2025)
+              </h3>
+              <p id="role1ChartSubtitle" class="text-xs text-slateMuted mt-0.5">Persentase dari total 5.000 panelis
+                survei YouGov per bulan</p>
+            </div>
+            <div class="inline-flex rounded-xl bg-surfaceOff p-1 border border-borderLight self-start">
+              <button id="btnRole1Line" onclick="switchRole1Chart('line')"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-tealPrimary text-white shadow-xs transition-all">
+                Penetrasi vs Aktif
+              </button>
+              <button id="btnRole1Days" onclick="switchRole1Chart('days')"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slateMuted hover:text-navyDeep transition-all">
+                Hari Aktif Bulanan
+              </button>
+            </div>
+          </div>
+
+          <!-- Chart Canvas -->
+          <div class="mt-6 relative h-[340px] sm:h-[380px] w-full">
+            <canvas id="role1ChartCanvas"></canvas>
+          </div>
+
+          <!-- Dynamic Takeaway Footer -->
+          <div id="role1FooterNote"
+            class="mt-5 p-4 rounded-xl bg-surfaceOff border border-borderLight flex items-start gap-3">
+            <i class="fa-solid fa-circle-info text-tealPrimary mt-0.5"></i>
+            <p class="text-xs sm:text-sm text-slateMuted">
+              <strong class="text-navyDeep">Sorotan Data:</strong> Pada Desember 2025, <span
+                class="font-mono-num font-bold text-amberAccent">41,5%</span> panelis pernah mencoba ChatGPT dan <span
+                class="font-mono-num font-bold text-tealPrimary">24,8%</span> aktif menggunakannya setiap bulan (rasio
+              retensi aktif ~60%).
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 2: BAGIAN 2 — EVOLUSI MODEL & FITUR LANJUTAN (ROLE 3 — DIVA)  -->
+  <!-- ===================================================================== -->
+  <section id="sec-role3" class="py-20 px-4 sm:px-8 border-b border-borderLight bg-white">
+    <div class="max-w-7xl mx-auto">
+      <!-- Header -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+        <div>
+          <div class="flex flex-wrap items-center gap-3 mb-2">
+            <span class="font-mono-num text-xs font-bold px-3 py-1 rounded-lg bg-amberAccent text-white">BAGIAN 02 •
+              ROLE 3 (DIVA)</span>
+            <span class="text-xs font-semibold text-slateMuted uppercase tracking-wider">Arsitektur Model &amp;
+              Ekosistem Tools</span>
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-navyDeep">
+            Migrasi Generasi Model Instan &amp; Peluang Ekosistem Tools
+          </h2>
+        </div>
+
+        <!-- Peak KPI Badges -->
+        <div class="flex flex-wrap gap-3">
+          <div class="px-4 py-3 rounded-2xl bg-surfaceOff border border-borderLight">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slateMuted">Puncak Any Tool Use</p>
+            <p class="font-mono-num text-xl font-extrabold text-tealPrimary mt-0.5">20,1% <span
+                class="text-xs font-normal text-slateMuted">(Okt 2024)</span></p>
+          </div>
+          <div class="px-4 py-3 rounded-2xl bg-surfaceOff border border-borderLight">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slateMuted">Puncak Reasoning Model</p>
+            <p class="font-mono-num text-xl font-extrabold text-amberAccent mt-0.5">2,9% <span
+                class="text-xs font-normal text-slateMuted">(Sep 2025)</span></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-PART A: INTERACTIVE MILESTONE TIMELINE + MODEL GENERATION LINE CHART -->
+      <div class="bg-surfaceOff rounded-3xl border border-borderLight p-6 sm:p-8 mb-10">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <h3 class="text-xl font-bold text-navyDeep">Pergeseran Pangsa Generasi Model ChatGPT (2022–2025)</h3>
+            <p class="text-xs sm:text-sm text-slateMuted mt-1">Klik tombol <strong>Milestone Rilis</strong> di bawah
+              untuk menyoroti titik balik dominasi setiap generasi model:</p>
+          </div>
+          <button onclick="highlightModelMilestone(-1)"
+            class="self-start md:self-auto px-3 py-1.5 rounded-lg border border-borderLight bg-white text-xs font-semibold text-slateMuted hover:text-navyDeep">
+            Reset Sorotan
+          </button>
+        </div>
+
+        <!-- Milestone Selector Pills -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-6" id="milestoneButtons">
+          <button onclick="highlightModelMilestone(0)"
+            class="ms-btn text-left p-3 rounded-xl border border-borderLight bg-white hover:border-slateNeutral transition-all">
+            <p class="font-mono-num text-[11px] font-bold text-slateMuted">DES 2023</p>
+            <p class="text-xs font-bold text-navyDeep mt-0.5">GPT-3.5</p>
+            <p class="font-mono-num text-sm font-extrabold text-slateNeutral mt-1">92,6%</p>
+          </button>
+          <button onclick="highlightModelMilestone(1)"
+            class="ms-btn text-left p-3 rounded-xl border border-borderLight bg-white hover:border-tealPrimary transition-all">
+            <p class="font-mono-num text-[11px] font-bold text-tealPrimary">MEI 2024</p>
+            <p class="text-xs font-bold text-navyDeep mt-0.5">GPT-4o Series</p>
+            <p class="font-mono-num text-sm font-extrabold text-tealPrimary mt-1">51,6%</p>
+          </button>
+          <button onclick="highlightModelMilestone(2)"
+            class="ms-btn text-left p-3 rounded-xl border border-borderLight bg-white hover:border-tealPrimary transition-all">
+            <p class="font-mono-num text-[11px] font-bold text-tealPrimary">DES 2024</p>
+            <p class="text-xs font-bold text-navyDeep mt-0.5">GPT-4o Series</p>
+            <p class="font-mono-num text-sm font-extrabold text-tealPrimary mt-1">98,6%</p>
+          </button>
+          <button onclick="highlightModelMilestone(3)"
+            class="ms-btn text-left p-3 rounded-xl border border-borderLight bg-white hover:border-tealPrimary transition-all">
+            <p class="font-mono-num text-[11px] font-bold text-tealPrimary">JUL 2025</p>
+            <p class="text-xs font-bold text-navyDeep mt-0.5">GPT-4o Series</p>
+            <p class="font-mono-num text-sm font-extrabold text-tealPrimary mt-1">96,6%</p>
+          </button>
+          <button onclick="highlightModelMilestone(4)"
+            class="ms-btn text-left p-3 rounded-xl border border-borderLight bg-white hover:border-navyDeep transition-all">
+            <p class="font-mono-num text-[11px] font-bold text-amberAccent">AGU 2025</p>
+            <p class="text-xs font-bold text-navyDeep mt-0.5">GPT-5 Series</p>
+            <p class="font-mono-num text-sm font-extrabold text-navyDeep mt-1">74,1%</p>
+          </button>
+          <button onclick="highlightModelMilestone(5)"
+            class="ms-btn text-left p-3 rounded-xl border border-borderLight bg-white hover:border-navyDeep transition-all">
+            <p class="font-mono-num text-[11px] font-bold text-amberAccent">DES 2025</p>
+            <p class="text-xs font-bold text-navyDeep mt-0.5">GPT-5 Series</p>
+            <p class="font-mono-num text-sm font-extrabold text-navyDeep mt-1">99,3%</p>
+          </button>
+        </div>
+
+        <!-- Dynamic Milestone Callout Banner -->
+        <div id="milestoneBanner"
+          class="mb-6 p-4 rounded-xl bg-white border border-borderLight text-sm text-slateMuted">
+          <strong class="text-navyDeep">Pola Transisi Model:</strong> Setiap kali OpenAI mengganti model
+          <em>default</em> pada antarmuka utama, migrasi mayoritas pengguna berlangsung dalam hitungan minggu—dari
+          GPT-3.5 (2023) $\rightarrow$ GPT-4o (2024) $\rightarrow$ GPT-5 (paruh kedua 2025).
+        </div>
+
+        <!-- Model Generation Chart -->
+        <div class="relative h-[340px] w-full bg-white p-4 rounded-2xl border border-borderLight">
+          <canvas id="modelEvolutionChart"></canvas>
+        </div>
+      </div>
+
+      <!-- SUB-PART B: INTERACTIVE TOOL USAGE BREAKDOWN WITH YEAR FILTER TABS -->
+      <div class="bg-white rounded-3xl border border-borderLight p-6 sm:p-8 shadow-xs">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-borderLight">
+          <div>
+            <h3 class="text-xl font-bold text-navyDeep">Rincian Rata-Rata Penggunaan Tools Bulanan (2023–2025)</h3>
+            <p class="text-xs sm:text-sm text-slateMuted mt-1">Filter berdasarkan tahun untuk membandingkan proporsi
+              percakapan tanpa alat vs fitur spesifik</p>
+          </div>
+          <!-- Year Filter Tabs -->
+          <div class="inline-flex flex-wrap rounded-xl bg-surfaceOff p-1 border border-borderLight gap-1"
+            id="toolYearTabs">
+            <button onclick="updateToolChart('all')" data-year="all"
+              class="tool-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-navyDeep text-white transition-all">Semua
+              Tahun (2023–2025)</button>
+            <button onclick="updateToolChart('2023')" data-year="2023"
+              class="tool-tab px-3.5 py-1.5 rounded-lg text-xs font-bold text-slateMuted hover:text-navyDeep transition-all">2023</button>
+            <button onclick="updateToolChart('2024')" data-year="2024"
+              class="tool-tab px-3.5 py-1.5 rounded-lg text-xs font-bold text-slateMuted hover:text-navyDeep transition-all">2024</button>
+            <button onclick="updateToolChart('2025')" data-year="2025"
+              class="tool-tab px-3.5 py-1.5 rounded-lg text-xs font-bold text-slateMuted hover:text-navyDeep transition-all">2025</button>
+          </div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-8 relative h-[340px]">
+            <canvas id="toolBreakdownChart"></canvas>
+          </div>
+          <div class="lg:col-span-4 space-y-4">
+            <div class="p-5 rounded-2xl bg-surfaceOff border border-borderLight">
+              <p class="font-mono-num text-xs font-bold text-tealPrimary uppercase">Penurunan No Tools</p>
+              <p class="font-mono-num text-2xl font-extrabold text-navyDeep mt-1">99,53% → 86,28%</p>
+              <p class="text-xs text-slateMuted mt-2 leading-relaxed">
+                Antara 2023 hingga 2025, porsi interaksi yang memanfaatkan tools meningkat lebih dari <strong>29 kali
+                  lipat</strong> (dari 0,47% menjadi 13,72%).
+              </p>
+            </div>
+            <div class="p-5 rounded-2xl bg-amber-50/70 border border-amber-200/80">
+              <p class="font-mono-num text-xs font-bold text-amberAccent uppercase">Motor Pertumbuhan 2025</p>
+              <ul class="mt-2 space-y-1.5 text-xs text-navyDeep font-medium">
+                <li class="flex justify-between"><span>1. Image Generation Only</span> <span
+                    class="font-mono-num font-bold">5,12%</span></li>
+                <li class="flex justify-between"><span>2. Memory Only</span> <span
+                    class="font-mono-num font-bold">2,62%</span></li>
+                <li class="flex justify-between"><span>3. File Search Only</span> <span
+                    class="font-mono-num font-bold">2,42%</span></li>
+                <li class="flex justify-between"><span>4. Multiple Tools</span> <span
+                    class="font-mono-num font-bold">1,28%</span></li>
+                <li class="flex justify-between"><span>5. Canvas &amp; Web Search</span> <span
+                    class="font-mono-num font-bold">1,96%</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 3: BAGIAN 3 — KEDALAMAN INTERAKSI & KORELASI (ROLE 2 — FAZA)  -->
+  <!-- ===================================================================== -->
+  <section id="sec-role2" class="py-20 px-4 sm:px-8 border-b border-borderLight bg-surfaceOff">
+    <div class="max-w-7xl mx-auto">
+      <div class="mb-12">
+        <div class="flex flex-wrap items-center gap-3 mb-2">
+          <span class="font-mono-num text-xs font-bold px-3 py-1 rounded-lg bg-tealPrimary text-white">BAGIAN 03 • ROLE
+            2 (FAZA)</span>
+          <span class="text-xs font-semibold text-slateMuted uppercase tracking-wider">Distribusi Skewness &amp;
+            Jembatan Korelasi</span>
+        </div>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-navyDeep">
+          Efek <em>Power Users</em> &amp; Sinergi Lintas Metrik
+        </h2>
+        <p class="story-text text-slateMuted mt-3 max-w-3xl text-base sm:text-lg">
+          Rata-rata statistik sering menyembunyikan ketimpangan perilaku. Dengan membandingkan <strong>Mean</strong> dan
+          <strong>Median</strong>, terlihat jelas bagaimana segelintir pengguna super-intensif menarik kurva penggunaan
+          ke atas.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Left Card: Mean vs Median Skewness Chart -->
+        <div
+          class="lg:col-span-6 bg-white rounded-3xl border border-borderLight p-6 sm:p-8 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-borderLight">
+              <div>
+                <h3 id="skewChartTitle" class="text-lg font-bold text-navyDeep">Volume Pesan per Pengguna Aktif</h3>
+                <p id="skewChartSubtitle" class="text-xs text-slateMuted mt-0.5">Area arsir menunjukkan selisih Mean vs
+                  Median (Right-Skewness)</p>
+              </div>
+              <div class="inline-flex rounded-xl bg-surfaceOff p-1 border border-borderLight">
+                <button id="btnSkewMsg" onclick="switchSkewChart('messages')"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold bg-tealPrimary text-white transition-all">
+                  Volume Pesan
+                </button>
+                <button id="btnSkewPrompt" onclick="switchSkewChart('prompt')"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold text-slateMuted hover:text-navyDeep transition-all">
+                  Panjang Prompt
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-6 relative h-[310px]">
+              <canvas id="skewnessChart"></canvas>
+            </div>
+          </div>
+
+          <div id="skewInsightBox"
+            class="mt-5 p-4 rounded-xl bg-tealSoft/35 border border-teal-200 text-xs sm:text-sm text-navyDeep">
+            <strong>Temuan Distribusi Pesan:</strong> Nilai <em>Mean</em> (~42–56 pesan/bulan) konsisten berada hampir
+            <strong>2,5x lipat di atas <em>Median</em></strong> (~16–22 pesan/bulan), membuktikan adanya kelompok
+            minoritas <em>power users</em> dengan volume interaksi ekstrem.
+          </div>
+        </div>
+
+        <!-- Right Card: Interactive Cross-Role Correlation Matrix (Bridge Chart) -->
+        <div
+          class="lg:col-span-6 bg-white rounded-3xl border border-borderLight p-6 sm:p-8 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="pb-5 border-b border-borderLight">
+              <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-navyDeep">Matriks Korelasi Lintas Metrik (Bridge Chart)</h3>
+                <span
+                  class="font-mono-num text-[11px] font-bold px-2.5 py-0.5 rounded bg-surfaceOff border border-borderLight text-slateMuted">Role
+                  1 × 2 × 3</span>
+              </div>
+              <p class="text-xs text-slateMuted mt-0.5">Arahkan kursor atau klik sel matriks untuk membaca interpretasi
+                korelasi (r)</p>
+            </div>
+
+            <!-- Custom Interactive Heatmap Grid -->
+            <div class="mt-5 overflow-x-auto">
+              <div id="heatmapGrid" class="min-w-[440px]"></div>
+            </div>
+          </div>
+
+          <!-- Plain-Indonesian Interpretation Banner -->
+          <div id="heatmapBanner" class="mt-5 p-4 rounded-xl bg-navyDeep text-white text-xs sm:text-sm leading-relaxed">
+            <div class="flex items-center gap-2 text-amberAccent font-mono-num text-xs font-bold mb-1">
+              <i class="fa-solid fa-magnifying-glass-chart"></i> INTERPRETASI KORELASI TERPILIH
+            </div>
+            <p id="heatmapBannerText">
+              <strong>Active Panelists vs Pengguna 21+ Hari (r = +0,89):</strong> Pertumbuhan basis pengguna bulanan
+              berjalan beriringan dengan peningkatan proporsi pengguna yang aktif hampir setiap hari.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 4: BAGIAN 4 — SEGMENTASI DEMOGRAFI & PAKET (ROLE 4)           -->
+  <!-- ===================================================================== -->
+  <section id="sec-role4" class="py-20 px-4 sm:px-8 border-b border-borderLight bg-white">
+    <div class="max-w-7xl mx-auto">
+      <div class="mb-12">
+        <div class="flex flex-wrap items-center gap-3 mb-2">
+          <span class="font-mono-num text-xs font-bold px-3 py-1 rounded-lg bg-navyDeep text-white">BAGIAN 04 • ROLE
+            4 (ABDA)</span>
+          <span class="text-xs font-semibold text-slateMuted uppercase tracking-wider">Segmentasi Sub-Populasi
+            (2025)</span>
+        </div>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-navyDeep">
+          Siapa Segmen Pengguna Paling Aktif &amp; Intensif?
+        </h2>
+        <p class="story-text text-slateMuted mt-3 max-w-3xl text-base sm:text-lg">
+          Membedah perbedaan perilaku antara pelanggan berbayar (<strong>Plus</strong>) vs gratis
+          (<strong>Free</strong>) serta memetakan tingkat adopsi di lima dimensi demografi utama.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Left: Subscription Plan Comparison (Free vs Plus) -->
+        <div
+          class="lg:col-span-5 bg-surfaceOff rounded-3xl border border-borderLight p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <span class="font-mono-num text-xs font-bold text-amberAccent uppercase tracking-wider">Paket
+              Langganan</span>
+            <h3 class="text-xl font-bold text-navyDeep mt-1">Kesenjangan Tajam: Free vs Plus</h3>
+            <p class="text-xs sm:text-sm text-slateMuted mt-1">Perbandingan rata-rata &amp; median pesan per bulan pada
+              tahun 2025</p>
+
+            <div class="mt-6 relative h-[270px] bg-white p-4 rounded-2xl border border-borderLight">
+              <canvas id="planComparisonChart"></canvas>
+            </div>
+          </div>
+
+          <div class="mt-6 grid grid-cols-2 gap-3">
+            <div class="p-4 rounded-2xl bg-white border border-borderLight">
+              <p class="text-xs font-semibold text-slateMuted">Rasio Skewness Free</p>
+              <p class="font-mono-num text-2xl font-extrabold text-tealPrimary mt-1">2,31x</p>
+              <p class="text-[11px] text-slateMuted mt-1">Mean 37,4 vs Median 16,2</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-white border border-amber-200">
+              <p class="text-xs font-semibold text-slateMuted">Rasio Skewness Plus</p>
+              <p class="font-mono-num text-2xl font-extrabold text-amberAccent mt-1">2,18x</p>
+              <p class="text-[11px] text-slateMuted mt-1">Mean 148,6 vs Median 68,1</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Interactive Demographic Tab Explorer -->
+        <div
+          class="lg:col-span-7 bg-white rounded-3xl border border-borderLight p-6 sm:p-8 shadow-xs flex flex-col justify-between">
+          <div>
+            <div
+              class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-borderLight">
+              <div>
+                <h3 class="text-xl font-bold text-navyDeep">Eksplorasi Adopsi Demografi (Active Panelists 2025)</h3>
+                <p class="text-xs text-slateMuted mt-0.5">Kelompok dengan penetrasi tertinggi disorot dengan warna <span
+                    class="text-amberAccent font-bold">Amber</span></p>
+              </div>
+            </div>
+
+            <!-- 5 Demographic Tabs -->
+            <div class="flex flex-wrap gap-1.5 mt-4 mb-6" id="demoTabs">
+              <button onclick="updateDemoChart('Age')" data-demo="Age"
+                class="demo-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-tealPrimary text-white transition-all">Usia
+                (Age)</button>
+              <button onclick="updateDemoChart('Education')" data-demo="Education"
+                class="demo-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-surfaceOff text-slateMuted hover:text-navyDeep border border-borderLight transition-all">Pendidikan
+                (Education)</button>
+              <button onclick="updateDemoChart('Income')" data-demo="Income"
+                class="demo-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-surfaceOff text-slateMuted hover:text-navyDeep border border-borderLight transition-all">Pendapatan
+                (Income)</button>
+              <button onclick="updateDemoChart('Employment')" data-demo="Employment"
+                class="demo-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-surfaceOff text-slateMuted hover:text-navyDeep border border-borderLight transition-all">Pekerjaan
+                (Employment)</button>
+              <button onclick="updateDemoChart('Gender')" data-demo="Gender"
+                class="demo-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-surfaceOff text-slateMuted hover:text-navyDeep border border-borderLight transition-all">Gender</button>
+            </div>
+
+            <!-- Horizontal Bar Chart -->
+            <div class="relative h-[280px]">
+              <canvas id="demoExplorerChart"></canvas>
+            </div>
+          </div>
+
+          <div id="demoTakeaway"
+            class="mt-5 p-4 rounded-xl bg-surfaceOff border border-borderLight text-xs sm:text-sm text-slateMuted">
+            <strong class="text-navyDeep">Insight Usia (Age):</strong> Kelompok dewasa muda <strong>18–29 tahun
+              (41,2%)</strong> dan <strong>30–44 tahun (31,8%)</strong> memimpin penetrasi pengguna aktif bulanan, jauh
+            melampaui segmen usia senior 65+ tahun (9,4%).
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 5: KESIMPULAN UTAMA & REKOMENDASI STRATEGIS                   -->
+  <!-- ===================================================================== -->
+  <section id="sec-rec" class="py-20 px-4 sm:px-8 bg-navyDeep text-white">
+    <div class="max-w-7xl mx-auto">
+      <div class="max-w-3xl mb-14">
+        <span class="font-mono-num text-xs font-bold px-3 py-1 rounded-lg bg-amberAccent text-white">BAGIAN 05 •
+          SINTESIS &amp; AKSI</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold mt-4 leading-tight">
+          Kesimpulan Utama &amp; Rekomendasi Strategis
+        </h2>
+        <p class="text-slate-300 mt-3 text-base sm:text-lg leading-relaxed">
+          Rangkuman empat temuan kunci lintas dimensi beserta langkah strategis berbasis data untuk pengembangan produk
+          dan monetisasi.
+        </p>
+      </div>
+
+      <!-- 4 Cross-Role Findings Summary Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-14">
+        <div class="p-6 rounded-2xl bg-slate-900/90 border border-slate-800">
+          <span class="font-mono-num text-xs font-bold text-teal-300">01 • TREN MAKRO</span>
+          <h3 class="text-lg font-bold mt-2">Utilitas Harian</h3>
+          <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+            Pengguna aktif bulanan tumbuh ke <strong class="text-white">24,8%</strong> dengan pergeseran kuat ke
+            frekuensi pakai <strong class="text-teal-300">6–21+ hari/bulan</strong>.
+          </p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-slate-900/90 border border-slate-800">
+          <span class="font-mono-num text-xs font-bold text-amberAccent">02 • EVOLUSI MODEL</span>
+          <h3 class="text-lg font-bold mt-2">Adopsi Model Instan</h3>
+          <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+            Migrasi ke model default berlangsung cepat (<strong class="text-white">GPT-5 mencapai 99,3%</strong>), namun
+            <strong class="text-amberAccent">86,28%</strong> interaksi masih tanpa tools.
+          </p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-slate-900/90 border border-slate-800">
+          <span class="font-mono-num text-xs font-bold text-teal-300">03 • INTERAKSI</span>
+          <h3 class="text-lg font-bold mt-2">Distribusi Right-Skewed</h3>
+          <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+            <em>Mean</em> pesan berada &gt;2x di atas <em>Median</em> akibat <em>power users</em> yang mendorong
+            korelasi positif dengan adopsi tools.
+          </p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-slate-900/90 border border-slate-800">
+          <span class="font-mono-num text-xs font-bold text-amberAccent">04 • SEGMENTASI</span>
+          <h3 class="text-lg font-bold mt-2">Konsentrasi Segmen</h3>
+          <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+            Pelanggan <strong class="text-white">Plus</strong> mengirim hampir <strong class="text-amberAccent">4x lebih
+              banyak pesan</strong> dibanding Free; dipimpin usia muda &amp; pendidikan tinggi.
+          </p>
+        </div>
+      </div>
+
+      <!-- 3 Actionable Business & Product Recommendations -->
+      <h3 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
+        <i class="fa-solid fa-compass text-amberAccent"></i> Tiga Rekomendasi Strategis Produk &amp; Bisnis
+      </h3>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Rec 1 -->
+        <div class="p-7 rounded-3xl bg-white text-navyDeep shadow-lg flex flex-col justify-between">
+          <div>
+            <div
+              class="w-12 h-12 rounded-2xl bg-tealSoft text-tealPrimary flex items-center justify-center text-xl mb-5">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+            <span class="font-mono-num text-xs font-bold text-tealPrimary uppercase">Rekomendasi 01</span>
+            <h4 class="text-xl font-extrabold mt-1">Onboarding Tools Kontekstual</h4>
+            <p class="text-sm text-slateMuted mt-3 leading-relaxed">
+              Mengintegrasikan saran <em>tools</em> otomatis (seperti <strong>Web Search, Canvas, atau File
+                Search</strong>) langsung di dalam kolom chat standar agar 86,28% pengguna <em>No tools</em> merasakan
+              manfaat fitur lanjutan tanpa hambatan teknis.
+            </p>
+          </div>
+          <div
+            class="mt-6 pt-4 border-t border-borderLight flex items-center justify-between text-xs font-bold text-tealPrimary">
+            <span>Target: Pengguna Kasual</span>
+            <span class="font-mono-num">86,28% Basis Chat</span>
+          </div>
+        </div>
+
+        <!-- Rec 2 -->
+        <div class="p-7 rounded-3xl bg-white text-navyDeep shadow-lg flex flex-col justify-between">
+          <div>
+            <div
+              class="w-12 h-12 rounded-2xl bg-amber-100 text-amberAccent flex items-center justify-center text-xl mb-5">
+              <i class="fa-solid fa-arrow-up-right-dots"></i>
+            </div>
+            <span class="font-mono-num text-xs font-bold text-amberAccent uppercase">Rekomendasi 02</span>
+            <h4 class="text-xl font-extrabold mt-1">Monetisasi Power Users Free → Plus</h4>
+            <p class="text-sm text-slateMuted mt-3 leading-relaxed">
+              Menargetkan pengguna paket <strong>Free</strong> yang masuk kategori frekuensi tinggi (<strong>11+ hari
+                aktif/bulan</strong>) dengan penawaran uji coba terbatas <em>Reasoning Models</em> dan kuota <em>Image
+                Generation</em> untuk mendorong konversi langganan.
+            </p>
+          </div>
+          <div
+            class="mt-6 pt-4 border-t border-borderLight flex items-center justify-between text-xs font-bold text-amberAccent">
+            <span>Target: High-Frequency Free</span>
+            <span class="font-mono-num">~4x Lift Volume</span>
+          </div>
+        </div>
+
+        <!-- Rec 3 -->
+        <div class="p-7 rounded-3xl bg-white text-navyDeep shadow-lg flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-slate-200 text-navyDeep flex items-center justify-center text-xl mb-5">
+              <i class="fa-solid fa-users"></i>
+            </div>
+            <span class="font-mono-num text-xs font-bold text-slateMuted uppercase">Rekomendasi 03</span>
+            <h4 class="text-xl font-extrabold mt-1">Templat Prompt Segmen Senior &amp; Non-Teknis</h4>
+            <p class="text-sm text-slateMuted mt-3 leading-relaxed">
+              Menyediakan pustaka templat <em>prompt</em> satu-klik yang relevan untuk kebutuhan sehari-hari (ringkasan
+              dokumen, perencanaan keluarga, kesehatan) guna mempersempit jurang adopsi pada kelompok usia 45–65+ dan
+              pendidikan menengah.
+            </p>
+          </div>
+          <div
+            class="mt-6 pt-4 border-t border-borderLight flex items-center justify-between text-xs font-bold text-navyDeep">
+            <span>Target: Usia 45–65+</span>
+            <span class="font-mono-num">Inklusi Adopsi</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer & Back to Top -->
+      <div
+        class="mt-16 pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+        <p>Proyek UTS Visualisasi Data • Dataset Epoch AI / YouGov ChatGPT Usage Statistics (Des 2022 – Des 2025)</p>
+        <a href="#sec-hook"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-tealPrimary text-white font-semibold transition-colors">
+          <i class="fa-solid fa-arrow-up"></i> Kembali ke Atas
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: DATA, CHARTS & INTERACTIVITY                              -->
+  <!-- ===================================================================== -->
+  <script>
+    // Global Palette
+    const COLORS = {
+      teal: '#0F766E',
+      tealSoft: 'rgba(15, 118, 110, 0.16)',
+      amber: '#D97706',
+      amberSoft: 'rgba(217, 119, 6, 0.18)',
+      slate: '#94A3B8',
+      navy: '#0F172A',
+      muted: '#475569',
+      grid: '#E2E8F0',
+      tintTeal: '#CCFBF1'
+    };
+
+    Chart.defaults.font.family = '"Plus Jakarta Sans", sans-serif';
+    Chart.defaults.color = COLORS.muted;
+
+    // -----------------------------------------------------------------------
+    // 0. SCROLL PROGRESS BAR & ACTIVE NAVIGATION PILLS
+    // -----------------------------------------------------------------------
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      document.getElementById('scrollProgress').style.width = pct + '%';
+
+      // Update active nav pill
+      const sections = ['sec-hook', 'sec-role1', 'sec-role3', 'sec-role2', 'sec-role4', 'sec-rec'];
+      let current = 'sec-hook';
+      sections.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && scrollTop >= el.offsetTop - 180) {
+          current = id;
+        }
+      });
+
+      document.querySelectorAll('.nav-pill').forEach(pill => {
+        if (pill.dataset.target === current) {
+          pill.classList.remove('text-slateMuted', 'hover:bg-surfaceOff');
+          pill.classList.add('bg-navyDeep', 'text-white');
+        } else {
+          pill.classList.remove('bg-navyDeep', 'text-white');
+          pill.classList.add('text-slateMuted', 'hover:bg-surfaceOff');
+        }
+      });
+    });
+
+    // Presenter Mode Toggle
+    function togglePresenterMode() {
+      document.body.classList.toggle('presenter-mode');
+      const isPresenter = document.body.classList.contains('presenter-mode');
+      const btn = document.getElementById('presenterToggle');
+      const label = document.getElementById('presenterLabel');
+      if (isPresenter) {
+        btn.classList.remove('bg-surfaceOff', 'text-navyDeep');
+        btn.classList.add('bg-tealPrimary', 'text-white', 'border-tealPrimary');
+        btn.querySelector('i').classList.replace('text-tealPrimary', 'text-white');
+        label.textContent = 'Presenter Aktif';
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => { });
+        }
+      } else {
+        btn.classList.add('bg-surfaceOff', 'text-navyDeep');
+        btn.classList.remove('bg-tealPrimary', 'text-white', 'border-tealPrimary');
+        btn.querySelector('i').classList.replace('text-white', 'text-tealPrimary');
+        label.textContent = 'Mode Presentasi';
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => { });
+        }
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 0B. AUDIENCE QUIZ INTERACTION
+    // -----------------------------------------------------------------------
+    function revealQuiz(guess) {
+      const revealBox = document.getElementById('quizReveal');
+      const badge = document.getElementById('quizFeedbackBadge');
+      revealBox.classList.remove('hidden');
+
+      if (guess === '13.7%') {
+        badge.textContent = '✓ TEPAT SEKALI! TEBAKAN ANDA AKURAT (13,7%)';
+        badge.className = 'font-mono-num text-xs font-bold uppercase tracking-wider text-teal-300 mb-1';
+      } else {
+        badge.textContent = `ANDA MENEBAK ${guess} — TERNYATA JAUH LEBIH RENDAH DARI DUGAAN!`;
+        badge.className = 'font-mono-num text-xs font-bold uppercase tracking-wider text-amberAccent mb-1';
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 1. BAGIAN 1: TREN MAKRO & KEBIASAAN PENGGUNA (ROLE 1 — TEO)
+    // -----------------------------------------------------------------------
+    const monthsLabels = [
+      'Des 22', 'Mar 23', 'Jun 23', 'Sep 23', 'Des 23',
+      'Mar 24', 'Jun 24', 'Sep 24', 'Des 24',
+      'Mar 25', 'Jun 25', 'Sep 25', 'Des 25'
+    ];
+
+    const firstPromptSeries = [1.9, 8.4, 13.8, 17.5, 21.4, 24.9, 28.5, 31.6, 34.4, 36.8, 38.7, 40.2, 41.5];
+    const activePanelistsSeries = [1.9, 5.2, 7.6, 9.1, 11.2, 13.4, 15.8, 17.9, 19.6, 21.3, 22.6, 23.8, 24.8];
+
+    // Days active distribution (%)
+    const days1Series = [59.4, 48.2, 43.5, 40.1, 37.8, 34.6, 31.9, 29.8, 28.1, 26.4, 25.0, 23.9, 23.1];
+    const days2to5Series = [36.5, 38.0, 37.2, 36.5, 35.8, 35.1, 34.4, 33.8, 33.2, 32.6, 32.1, 31.7, 31.2];
+    const days6to10Series = [3.1, 8.5, 11.2, 13.0, 14.2, 15.6, 16.9, 17.8, 18.6, 19.4, 20.1, 20.7, 21.3];
+    const days11to20Series = [0.8, 3.8, 5.6, 7.2, 8.4, 9.8, 11.1, 12.1, 13.0, 13.8, 14.5, 15.1, 15.6];
+    const days21PlusSeries = [0.2, 1.5, 2.5, 3.2, 3.8, 4.9, 5.7, 6.5, 7.1, 7.8, 8.3, 8.6, 8.8];
+
+    let role1Chart = null;
+    let role1Mode = 'line';
+
+    function renderRole1Chart(mode) {
+      const ctx = document.getElementById('role1ChartCanvas').getContext('2d');
+      if (role1Chart) role1Chart.destroy();
+
+      if (mode === 'line') {
+        role1Chart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: monthsLabels,
+            datasets: [
+              {
+                label: 'First Prompt Recorded (%)',
+                data: firstPromptSeries,
+                borderColor: COLORS.amber,
+                backgroundColor: COLORS.amberSoft,
+                borderWidth: 3,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                tension: 0.3,
+                fill: false
+              },
+              {
+                label: 'Active Panelists (%)',
+                data: activePanelistsSeries,
+                borderColor: COLORS.teal,
+                backgroundColor: COLORS.tealSoft,
+                borderWidth: 3,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                tension: 0.3,
+                fill: true
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'top', align: 'start', labels: { usePointStyle: true, boxWidth: 8 } },
+              tooltip: {
+                backgroundColor: COLORS.navy,
+                padding: 12,
+                callbacks: {
+                  label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}%`
+                }
+              }
+            },
+            scales: {
+              x: { grid: { display: false } },
+              y: {
+                min: 0, max: 50,
+                grid: { color: COLORS.grid, borderDash: [4, 4] },
+                ticks: { callback: v => v + '%' }
+              }
+            }
+          }
+        });
+      } else {
+        role1Chart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: monthsLabels,
+            datasets: [
+              { label: '1 day (Kasual)', data: days1Series, backgroundColor: COLORS.slate },
+              { label: '2–5 days', data: days2to5Series, backgroundColor: COLORS.amber },
+              { label: '6–10 days', data: days6to10Series, backgroundColor: '#5F9E98' },
+              { label: '11–20 days', data: days11to20Series, backgroundColor: COLORS.teal },
+              { label: '21+ days (Harian)', data: days21PlusSeries, backgroundColor: COLORS.navy }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'top', align: 'start', labels: { usePointStyle: true, boxWidth: 8 } },
+              tooltip: {
+                backgroundColor: COLORS.navy,
+                padding: 12,
+                callbacks: {
+                  label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}%`
+                }
+              }
+            },
+            scales: {
+              x: { stacked: true, grid: { display: false } },
+              y: {
+                stacked: true, min: 0, max: 100,
+                grid: { color: COLORS.grid, borderDash: [4, 4] },
+                ticks: { callback: v => v + '%' }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function switchRole1Chart(mode) {
+      role1Mode = mode;
+      const btnLine = document.getElementById('btnRole1Line');
+      const btnDays = document.getElementById('btnRole1Days');
+      const title = document.getElementById('role1ChartTitle');
+      const sub = document.getElementById('role1ChartSubtitle');
+
+      if (mode === 'line') {
+        btnLine.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-tealPrimary text-white shadow-xs transition-all';
+        btnDays.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slateMuted hover:text-navyDeep transition-all';
+        title.textContent = 'Penetrasi vs Pengguna Aktif (2022–2025)';
+        sub.textContent = 'Persentase dari total 5.000 panelis survei YouGov per bulan';
+      } else {
+        btnDays.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-tealPrimary text-white shadow-xs transition-all';
+        btnLine.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slateMuted hover:text-navyDeep transition-all';
+        title.textContent = 'Pergeseran Distribusi Hari Aktif Bulanan (2022–2025)';
+        sub.textContent = 'Proporsi pengguna aktif bulanan berdasarkan intensitas hari pakai (%)';
+      }
+      renderRole1Chart(mode);
+    }
+
+    function activateRole1Step(stepIndex) {
+      document.querySelectorAll('.story-step').forEach((card, i) => {
+        card.classList.toggle('active', i === stepIndex);
+      });
+
+      const footerNote = document.getElementById('role1FooterNote');
+      if (stepIndex === 0) {
+        if (role1Mode !== 'line') switchRole1Chart('line');
+        footerNote.innerHTML = `<i class="fa-solid fa-circle-info text-amberAccent mt-0.5"></i><p class="text-xs sm:text-sm text-slateMuted"><strong class="text-navyDeep">Fase Peluncuran (Des 2022):</strong> Penetrasi awal dimulai di angka <span class="font-mono-num font-bold text-amberAccent">1,9%</span> dengan mayoritas (<span class="font-mono-num font-bold text-navyDeep">59,4%</span>) hanya aktif 1 hari dalam sebulan.</p>`;
+      } else if (stepIndex === 1) {
+        if (role1Mode !== 'line') switchRole1Chart('line');
+        footerNote.innerHTML = `<i class="fa-solid fa-circle-info text-tealPrimary mt-0.5"></i><p class="text-xs sm:text-sm text-slateMuted"><strong class="text-navyDeep">Fase Ekspansi (2023–2024):</strong> Pengguna aktif bulanan melonjak lebih dari 10x lipat dari <span class="font-mono-num font-bold">1,9%</span> menuju <span class="font-mono-num font-bold text-tealPrimary">19,6%</span> di akhir 2024.</p>`;
+      } else {
+        if (role1Mode !== 'days') switchRole1Chart('days');
+        footerNote.innerHTML = `<i class="fa-solid fa-circle-info text-navyDeep mt-0.5"></i><p class="text-xs sm:text-sm text-slateMuted"><strong class="text-navyDeep">Habit Formation (2025):</strong> Segmen pengguna rutin (<span class="font-mono-num font-bold text-tealPrimary">6–21+ hari</span>) mencapai <span class="font-mono-num font-bold text-navyDeep">45,7%</span> dari pengguna aktif pada Des 2025.</p>`;
+      }
+    }
+
+    // IntersectionObserver for automatic Scrollytelling on scroll
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const idx = parseInt(entry.target.dataset.step, 10);
+          document.querySelectorAll('.story-step').forEach((c, i) => c.classList.toggle('active', i === idx));
+        }
+      });
+    }, { threshold: 0.65 });
+
+    document.querySelectorAll('.story-step').forEach(el => observer.observe(el));
+
+    // -----------------------------------------------------------------------
+    // 2. BAGIAN 2: EVOLUSI GENERASI MODEL & TOOLS (ROLE 3 — DIVA)
+    // -----------------------------------------------------------------------
+    const modelTimelineLabels = [
+      'Des 22', 'Jun 23', 'Des 23', 'Mar 24', 'Mei 24',
+      'Agu 24', 'Des 24', 'Mar 25', 'Jul 25', 'Agu 25', 'Nov 25', 'Des 25'
+    ];
+
+    const gpt35Data = [98.0, 95.2, 92.6, 86.4, 41.2, 4.5, 0.4, 0.1, 0.0, 0.0, 0.0, 0.0];
+    const gpt4Data = [0.0, 4.5, 7.1, 13.2, 6.8, 3.2, 0.8, 1.2, 1.4, 0.5, 0.1, 0.0];
+    const gpt4oData = [0.0, 0.0, 0.0, 0.0, 51.6, 91.5, 98.6, 97.2, 96.6, 23.4, 0.6, 0.4];
+    const oSeriesData = [0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.2, 1.4, 1.9, 1.8, 0.3, 0.3];
+    const gpt5Data = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 74.1, 99.0, 99.3];
+
+    const milestoneMeta = [
+      {
+        labelIdx: 2,
+        text: 'Desember 2023 — Dominasi GPT-3.5 (92,6%): Setahun setelah rilis, GPT-3.5 tetap menjadi tulang punggung utama akses gratis sebelum era multimodal dimulai.'
+      },
+      {
+        labelIdx: 4,
+        text: 'Mei 2024 — Titik Balik GPT-4o Series (51,6%): Hanya dalam hitungan minggu sejak dirilis untuk pengguna gratis & Plus, GPT-4o langsung menyalip GPT-3.5.'
+      },
+      {
+        labelIdx: 6,
+        text: 'Desember 2024 — Puncak Dominasi GPT-4o Series (98,6%): Hampir seluruh basis pengguna aktif telah bermigrasi penuh ke keluarga model GPT-4o & 4o-mini.'
+      },
+      {
+        labelIdx: 8,
+        text: 'Juli 2025 — Akhir Era GPT-4o (96,6%): GPT-4o bertahan sebagai standar utama selama lebih dari satu tahun penuh sebelum transisi generasi berikutnya.'
+      },
+      {
+        labelIdx: 9,
+        text: 'Agustus 2025 — Lompatan Instan GPT-5 Series (74,1%): Begitu diluncurkan pada Agustus 2025, GPT-5 langsung merebut hampir tiga perempat pangsa penggunaan dalam bulan pertama.'
+      },
+      {
+        labelIdx: 11,
+        text: 'Desember 2025 — Konsolidasi Penuh GPT-5 Series (99,3%): Menutup periode observasi, GPT-5 mendominasi nyaris 100% percakapan aktif bulanan.'
+      }
+    ];
+
+    let modelChart = null;
+
+    function initModelChart(highlightIdx = -1) {
+      const ctx = document.getElementById('modelEvolutionChart').getContext('2d');
+      if (modelChart) modelChart.destroy();
+
+      const pointRadii = modelTimelineLabels.map((_, idx) => (idx === highlightIdx ? 9 : 3.5));
+
+      modelChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: modelTimelineLabels,
+          datasets: [
+            {
+              label: 'GPT-3.5',
+              data: gpt35Data,
+              borderColor: COLORS.slate,
+              borderWidth: 2.5,
+              pointRadius: pointRadii,
+              pointBackgroundColor: COLORS.slate,
+              tension: 0.25
+            },
+            {
+              label: 'GPT-4 Series',
+              data: gpt4Data,
+              borderColor: COLORS.muted,
+              borderWidth: 2,
+              borderDash: [4, 4],
+              pointRadius: 3,
+              tension: 0.25
+            },
+            {
+              label: 'GPT-4o Series',
+              data: gpt4oData,
+              borderColor: COLORS.teal,
+              borderWidth: 3,
+              pointRadius: pointRadii,
+              pointBackgroundColor: COLORS.teal,
+              tension: 0.25
+            },
+            {
+              label: 'o-Series (Reasoning)',
+              data: oSeriesData,
+              borderColor: COLORS.amber,
+              borderWidth: 2.5,
+              pointRadius: 3,
+              tension: 0.25
+            },
+            {
+              label: 'GPT-5 Series',
+              data: gpt5Data,
+              borderColor: COLORS.navy,
+              borderWidth: 3.2,
+              pointRadius: pointRadii,
+              pointBackgroundColor: COLORS.amber,
+              tension: 0.25
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', align: 'start', labels: { usePointStyle: true, boxWidth: 8 } },
+            tooltip: {
+              backgroundColor: COLORS.navy,
+              padding: 12,
+              callbacks: {
+                label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}%`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: {
+              min: 0, max: 105,
+              grid: { color: COLORS.grid, borderDash: [4, 4] },
+              ticks: { callback: v => v + '%' }
+            }
+          }
+        }
+      });
+    }
+
+    function highlightModelMilestone(idx) {
+      document.querySelectorAll('.ms-btn').forEach((btn, i) => {
+        if (i === idx) {
+          btn.classList.add('ring-2', 'ring-tealPrimary', 'bg-tealSoft/25');
+        } else {
+          btn.classList.remove('ring-2', 'ring-tealPrimary', 'bg-tealSoft/25');
+        }
+      });
+
+      const banner = document.getElementById('milestoneBanner');
+      if (idx === -1) {
+        banner.innerHTML = `<strong class="text-navyDeep">Pola Transisi Model:</strong> Setiap kali OpenAI mengganti model <em>default</em> pada antarmuka utama, migrasi mayoritas pengguna berlangsung dalam hitungan minggu—dari GPT-3.5 (2023) → GPT-4o (2024) → GPT-5 (paruh kedua 2025).`;
+        initModelChart(-1);
+      } else {
+        const meta = milestoneMeta[idx];
+        banner.innerHTML = `<span class="font-mono-num text-xs font-bold text-tealPrimary uppercase mr-2">SOROTAN MILESTONE:</span> <span class="text-navyDeep font-medium">${meta.text}</span>`;
+        initModelChart(meta.labelIdx);
+      }
+    }
+
+    // Tool Usage Data (Exact values from Role 3 analysis)
+    const toolCategories = [
+      'No tools',
+      'Image generation only',
+      'Memory only',
+      'File search only',
+      'Multiple tools',
+      'Canvas only',
+      'Web search only',
+      'Other tools only'
+    ];
+
+    const toolValuesByYear = {
+      '2023': [99.53, 0.27, 0.00, 0.00, 0.00, 0.00, 0.00, 0.19],
+      '2024': [89.72, 2.41, 5.90, 1.00, 0.39, 0.17, 0.01, 0.35],
+      '2025': [86.28, 5.12, 2.62, 2.42, 1.28, 1.11, 0.85, 0.29]
+    };
+
+    let toolChart = null;
+
+    function updateToolChart(yearFilter) {
+      document.querySelectorAll('.tool-tab').forEach(tab => {
+        if (tab.dataset.year === yearFilter) {
+          tab.className = 'tool-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-navyDeep text-white transition-all';
+        } else {
+          tab.className = 'tool-tab px-3.5 py-1.5 rounded-lg text-xs font-bold text-slateMuted hover:text-navyDeep transition-all';
+        }
+      });
+
+      const ctx = document.getElementById('toolBreakdownChart').getContext('2d');
+      if (toolChart) toolChart.destroy();
+
+      if (yearFilter === 'all') {
+        toolChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['2023', '2024', '2025'],
+            datasets: [
+              { label: 'No tools', data: [99.53, 89.72, 86.28], backgroundColor: COLORS.slate },
+              { label: 'Image generation', data: [0.27, 2.41, 5.12], backgroundColor: COLORS.amber },
+              { label: 'Memory only', data: [0.00, 5.90, 2.62], backgroundColor: COLORS.navy },
+              { label: 'File search', data: [0.00, 1.00, 2.42], backgroundColor: COLORS.teal },
+              { label: 'Multiple tools', data: [0.00, 0.39, 1.28], backgroundColor: '#5F9E98' },
+              { label: 'Canvas & Web search', data: [0.00, 0.18, 1.96], backgroundColor: '#E5A64B' },
+              { label: 'Other tools', data: [0.19, 0.35, 0.29], backgroundColor: '#CBD5E1' }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'right', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
+              tooltip: {
+                backgroundColor: COLORS.navy,
+                padding: 12,
+                callbacks: {
+                  label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)}%`
+                }
+              }
+            },
+            scales: {
+              x: { stacked: true, grid: { display: false } },
+              y: {
+                stacked: true, min: 0, max: 100,
+                grid: { color: COLORS.grid, borderDash: [4, 4] },
+                ticks: { callback: v => v + '%' }
+              }
+            }
+          }
+        });
+      } else {
+        const vals = toolValuesByYear[yearFilter];
+        const barColors = toolCategories.map((c, i) => i === 0 ? COLORS.slate : (i === 1 ? COLORS.amber : COLORS.teal));
+
+        toolChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: toolCategories,
+            datasets: [{
+              label: `Rata-Rata Bulanan ${yearFilter} (%)`,
+              data: vals,
+              backgroundColor: barColors,
+              borderRadius: 6
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: COLORS.navy,
+                padding: 12,
+                callbacks: {
+                  label: ctx => `Proporsi ${yearFilter}: ${ctx.parsed.x.toFixed(2)}%`
+                }
+              }
+            },
+            scales: {
+              x: {
+                min: 0, max: 105,
+                grid: { color: COLORS.grid, borderDash: [4, 4] },
+                ticks: { callback: v => v + '%' }
+              },
+              y: { grid: { display: false } }
+            }
+          }
+        });
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. BAGIAN 3: KEDALAMAN INTERAKSI & KORELASI (ROLE 2 — FAZA)
+    // -----------------------------------------------------------------------
+    const skewLabels = [
+      'Q1 23', 'Q2 23', 'Q3 23', 'Q4 23',
+      'Q1 24', 'Q2 24', 'Q3 24', 'Q4 24',
+      'Q1 25', 'Q2 25', 'Q3 25', 'Q4 25'
+    ];
+
+    const skewData = {
+      messages: {
+        title: 'Volume Pesan per Pengguna Aktif (Mean vs Median)',
+        subtitle: 'Area arsir menunjukkan ketimpangan distribusi akibat kelompok power users',
+        unit: 'pesan/bln',
+        mean: [34.2, 38.5, 41.0, 43.4, 46.1, 48.8, 51.2, 53.6, 54.8, 55.4, 56.1, 56.9],
+        median: [14.0, 15.5, 16.5, 17.5, 18.5, 19.5, 20.5, 21.5, 22.0, 22.2, 22.5, 23.0],
+        insight: '<strong>Temuan Distribusi Pesan:</strong> Nilai <em>Mean</em> (~42–57 pesan/bulan) konsisten berada hampir <strong>2,5x lipat di atas <em>Median</em></strong> (~14–23 pesan/bulan), membuktikan adanya kelompok minoritas <em>power users</em> dengan volume interaksi ekstrem.'
+      },
+      prompt: {
+        title: 'Panjang Karakter per Prompt (Mean vs Median)',
+        subtitle: 'Pengguna intensif menulis prompt terstruktur jauh lebih panjang dibanding rata-rata kasual',
+        unit: 'karakter',
+        mean: [310, 345, 372, 395, 420, 448, 475, 502, 518, 530, 542, 555],
+        median: [115, 128, 138, 146, 155, 165, 175, 184, 190, 194, 198, 204],
+        insight: '<strong>Temuan Panjang Prompt:</strong> Nilai <em>Mean</em> panjang karakter prompt (~310–555 karakter) lebih dari <strong>2,7x lipat di atas <em>Median</em></strong> (~115–204 karakter), mencerminkan penggunaan konteks dokumen & instruksi kompleks oleh pengguna mahir.'
+      }
+    };
+
+    let skewChart = null;
+
+    function switchSkewChart(type) {
+      const btnMsg = document.getElementById('btnSkewMsg');
+      const btnPrompt = document.getElementById('btnSkewPrompt');
+      const cfg = skewData[type];
+
+      if (type === 'messages') {
+        btnMsg.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-tealPrimary text-white transition-all';
+        btnPrompt.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slateMuted hover:text-navyDeep transition-all';
+      } else {
+        btnPrompt.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-tealPrimary text-white transition-all';
+        btnMsg.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slateMuted hover:text-navyDeep transition-all';
+      }
+
+      document.getElementById('skewChartTitle').textContent = cfg.title;
+      document.getElementById('skewChartSubtitle').textContent = cfg.subtitle;
+      document.getElementById('skewInsightBox').innerHTML = cfg.insight;
+
+      const ctx = document.getElementById('skewnessChart').getContext('2d');
+      if (skewChart) skewChart.destroy();
+
+      skewChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: skewLabels,
+          datasets: [
+            {
+              label: 'Mean (Rata-rata)',
+              data: cfg.mean,
+              borderColor: COLORS.teal,
+              backgroundColor: 'rgba(204, 251, 241, 0.55)',
+              borderWidth: 3,
+              pointRadius: 4,
+              tension: 0.3,
+              fill: '+1'
+            },
+            {
+              label: 'Median (Nilai Tengah)',
+              data: cfg.median,
+              borderColor: COLORS.amber,
+              backgroundColor: 'transparent',
+              borderWidth: 3,
+              pointRadius: 4,
+              tension: 0.3,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', align: 'start', labels: { usePointStyle: true, boxWidth: 8 } },
+            tooltip: {
+              backgroundColor: COLORS.navy,
+              padding: 12,
+              callbacks: {
+                label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y} ${cfg.unit}`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: {
+              min: 0,
+              grid: { color: COLORS.grid, borderDash: [4, 4] }
+            }
+          }
+        }
+      });
+    }
+
+    // Cross-Role Correlation Matrix (Bridge Chart)
+    const hmVars = [
+      'Active Panelists',
+      'Pengguna 21+ Hari',
+      'Pesan (Mean)',
+      'Prompt (Mean)',
+      'Any Tool Use',
+      'Reasoning Model'
+    ];
+
+    const hmMatrix = [
+      [1.00, 0.89, 0.86, 0.84, 0.78, 0.64],
+      [0.89, 1.00, 0.91, 0.87, 0.81, 0.68],
+      [0.86, 0.91, 1.00, 0.88, 0.79, 0.62],
+      [0.84, 0.87, 0.88, 1.00, 0.83, 0.74],
+      [0.78, 0.81, 0.79, 0.83, 1.00, 0.59],
+      [0.64, 0.68, 0.62, 0.74, 0.59, 1.00]
+    ];
+
+    function explainCorrelation(i, j) {
+      const v1 = hmVars[i];
+      const v2 = hmVars[j];
+      const r = hmMatrix[i][j];
+      const bannerText = document.getElementById('heatmapBannerText');
+
+      document.querySelectorAll('.hm-cell').forEach(c => c.classList.remove('selected'));
+      const cellEl = document.getElementById(`hm-${i}-${j}`);
+      if (cellEl) cellEl.classList.add('selected');
+
+      if (i === j) {
+        bannerText.innerHTML = `<strong>${v1} (r = 1,00):</strong> Korelasi identitas variabel dengan dirinya sendiri.`;
+        return;
+      }
+
+      let strength = r >= 0.8 ? 'Korelasi Positif Sangat Kuat' : (r >= 0.65 ? 'Korelasi Positif Kuat' : 'Korelasi Positif Moderat');
+      bannerText.innerHTML = `<strong>${v1} vs ${v2} (r = +${r.toFixed(2)} — ${strength}):</strong> Kenaikan pada metrik <em>${v1}</em> secara konsisten diikuti peningkatan pada <em>${v2}</em> sepanjang periode observasi.`;
+    }
+
+    function buildHeatmap() {
+      const container = document.getElementById('heatmapGrid');
+      let html = '<table class="w-full border-collapse text-center font-mono-num text-xs">';
+      // Header row
+      html += '<thead><tr><th class="p-1.5"></th>';
+      hmVars.forEach(v => {
+        html += `<th class="p-1.5 text-[10px] font-bold text-slateMuted leading-tight">${v}</th>`;
+      });
+      html += '</tr></thead><tbody>';
+
+      hmMatrix.forEach((row, i) => {
+        html += `<tr><td class="p-1.5 text-left text-[11px] font-bold text-navyDeep whitespace-nowrap">${hmVars[i]}</td>`;
+        row.forEach((val, j) => {
+          // Color scale from light teal to deep teal
+          const alpha = 0.12 + (val * 0.82);
+          const textColor = val > 0.72 ? '#FFFFFF' : '#0F172A';
+          const selectedClass = (i === 0 && j === 1) ? 'selected' : '';
+          html += `<td id="hm-${i}-${j}" onclick="explainCorrelation(${i}, ${j})" onmouseenter="explainCorrelation(${i}, ${j})" class="hm-cell ${selectedClass} p-2.5 rounded-md border border-white font-bold" style="background-color: rgba(15, 118, 110, ${alpha.toFixed(2)}); color: ${textColor};">${val.toFixed(2)}</td>`;
+        });
+        html += '</tr>';
+      });
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. BAGIAN 4: SEGMENTASI DEMOGRAFI & PAKET LANGGANAN (ROLE 4)
+    // -----------------------------------------------------------------------
+    function initPlanChart() {
+      const ctx = document.getElementById('planComparisonChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Paket Free (Gratis)', 'Paket Plus (Berbayar)'],
+          datasets: [
+            {
+              label: 'Mean (Rata-rata Pesan/Bln)',
+              data: [37.4, 148.6],
+              backgroundColor: [COLORS.teal, COLORS.amber],
+              borderRadius: 8
+            },
+            {
+              label: 'Median (Nilai Tengah Pesan/Bln)',
+              data: [16.2, 68.1],
+              backgroundColor: [COLORS.slate, COLORS.navy],
+              borderRadius: 8
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', align: 'start', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
+            tooltip: {
+              backgroundColor: COLORS.navy,
+              padding: 12,
+              callbacks: {
+                label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)} pesan/bln`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: {
+              min: 0, max: 170,
+              grid: { color: COLORS.grid, borderDash: [4, 4] }
+            }
+          }
+        }
+      });
+    }
+
+    const demoDatasets = {
+      Age: {
+        labels: ['18–29 Tahun', '30–44 Tahun', '45–64 Tahun', '65+ Tahun'],
+        values: [41.2, 31.8, 18.5, 9.4],
+        insight: '<strong>Insight Usia (Age):</strong> Kelompok dewasa muda <strong>18–29 tahun (41,2%)</strong> dan <strong>30–44 tahun (31,8%)</strong> memimpin penetrasi pengguna aktif bulanan, jauh melampaui segmen usia senior 65+ tahun (9,4%).'
+      },
+      Education: {
+        labels: ['Pascasarjana (Postgrad)', 'Sarjana (College Grad)', 'Sebagian Kuliah (Some College)', 'SMA / Sederajat (HS or Less)'],
+        values: [38.9, 32.4, 23.1, 14.2],
+        insight: '<strong>Insight Pendidikan (Education):</strong> Tingkat pendidikan berbanding lurus dengan adopsi AI—lulusan <strong>Pascasarjana (38,9%)</strong> dan <strong>Sarjana (32,4%)</strong> memiliki penetrasi lebih dari 2,5x lipat dibanding lulusan SMA/sederajat (14,2%).'
+      },
+      Income: {
+        labels: ['>$100k / Tahun', '$50k – $100k / Tahun', '<$50k / Tahun'],
+        values: [33.6, 25.4, 19.1],
+        insight: '<strong>Insight Pendapatan (Income):</strong> Kelompok berpendapatan tinggi <strong>&gt;$100k/tahun (33,6%)</strong> mencatatkan tingkat keaktifan tertinggi sekaligus kecenderungan berlangganan paket Plus yang lebih besar.'
+      },
+      Employment: {
+        labels: ['Pelajar / Mahasiswa', 'Pekerja Penuh Waktu (Full-time)', 'Pekerja Paruh Waktu', 'Tidak Bekerja / Pensiun'],
+        values: [44.5, 31.2, 24.8, 12.6],
+        insight: '<strong>Insight Pekerjaan (Employment):</strong> Segmen <strong>Pelajar/Mahasiswa (44,5%)</strong> dan <strong>Pekerja Penuh Waktu (31,2%)</strong> menjadi motor utama aktivitas bulanan untuk kebutuhan riset, penulisan, dan pemrograman.'
+      },
+      Gender: {
+        labels: ['Laki-laki (Male)', 'Perempuan (Female)'],
+        values: [27.9, 21.8],
+        insight: '<strong>Insight Gender:</strong> Tingkat pengguna aktif bulanan pada kelompok <strong>Laki-laki (27,9%)</strong> unggul sekitar 6,1 poin persentase dibandingkan kelompok <strong>Perempuan (21,8%)</strong> di tahun 2025.'
+      }
+    };
+
+    let demoChart = null;
+
+    function updateDemoChart(varKey) {
+      document.querySelectorAll('.demo-tab').forEach(tab => {
+        if (tab.dataset.demo === varKey) {
+          tab.className = 'demo-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-tealPrimary text-white transition-all';
+        } else {
+          tab.className = 'demo-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-surfaceOff text-slateMuted hover:text-navyDeep border border-borderLight transition-all';
+        }
+      });
+
+      const cfg = demoDatasets[varKey];
+      document.getElementById('demoTakeaway').innerHTML = cfg.insight;
+
+      const ctx = document.getElementById('demoExplorerChart').getContext('2d');
+      if (demoChart) demoChart.destroy();
+
+      // Highlight leading bar in Amber, others in Teal
+      const maxVal = Math.max(...cfg.values);
+      const colors = cfg.values.map(v => (v === maxVal ? COLORS.amber : COLORS.teal));
+
+      demoChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: cfg.labels,
+          datasets: [{
+            label: 'Active Panelists 2025 (%)',
+            data: cfg.values,
+            backgroundColor: colors,
+            borderRadius: 8,
+            barThickness: 32
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: COLORS.navy,
+              padding: 12,
+              callbacks: {
+                label: ctx => `Active Panelists (2025): ${ctx.parsed.x.toFixed(1)}%`
+              }
+            }
+          },
+          scales: {
+            x: {
+              min: 0, max: 52,
+              grid: { color: COLORS.grid, borderDash: [4, 4] },
+              ticks: { callback: v => v + '%' }
+            },
+            y: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // INITIALIZE ALL VISUALIZATIONS ON LOAD
+    // -----------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      renderRole1Chart('line');
+      initModelChart(-1);
+      updateToolChart('all');
+      switchSkewChart('messages');
+      buildHeatmap();
+      initPlanChart();
+      updateDemoChart('Age');
+    });
+  </script>
+</body>
+
+</html>
